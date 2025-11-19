@@ -43,6 +43,9 @@ class ApplePayModule: NSObject, PKPaymentAuthorizationViewControllerDelegate {
         let merchantIdentifier = paymentDetails["merchantIdentifier"] as? String ?? ""
         let countryCode = paymentDetails["countryCode"] as? String ?? "US"
         let currencyCode = paymentDetails["currencyCode"] as? String ?? "USD"
+
+        //  NEW: Extract the label from JS, or default to "Total" if missing
+        let paymentLabel = paymentDetails["label"] as? String ?? "Total"
         
         let supportedNetworksRaw = (paymentDetails["supportedNetworks"] as? [String]) ?? []
         
@@ -72,10 +75,13 @@ class ApplePayModule: NSObject, PKPaymentAuthorizationViewControllerDelegate {
             return
         }
         
+        //  UPDATED: Use the dynamic variable 'paymentLabel' instead of hardcoded "Total"
         // Set Payment Total
         paymentRequest.paymentSummaryItems = [
-            PKPaymentSummaryItem(label: "Total", amount: amount)
+            PKPaymentSummaryItem(label: paymentLabel, amount: amount)
         ]
+        
+       
 
         if !PKPaymentAuthorizationViewController.canMakePayments(usingNetworks: paymentRequest.supportedNetworks) {
             rejecter("APPLE_PAY_UNAVAILABLE", "Apple Pay not supported with the provided networks", nil)
